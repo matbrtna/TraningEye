@@ -1,0 +1,18 @@
+package cz.cvut.fel.zan
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import cz.cvut.fel.zan.dao.TrainingDAO
+import cz.cvut.fel.zan.models.TrainingViewModel
+
+class TrainingViewModelFactory(
+    private val dao: TrainingDAO
+) : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        return if (modelClass.isAssignableFrom(TrainingViewModel::class.java)) {
+            TrainingViewModel(dao) as T
+        } else {
+            throw IllegalArgumentException("Unknown ViewModel class")
+        }
+    }
+}
