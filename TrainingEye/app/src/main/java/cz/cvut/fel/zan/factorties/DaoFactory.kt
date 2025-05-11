@@ -1,4 +1,4 @@
-package cz.cvut.fel.zan
+package cz.cvut.fel.zan.factorties
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider

@@ -4,6 +4,8 @@ package cz.cvut.fel.zan.models
 
 import TrainingState
 import android.util.Log
+import kotlinx.coroutines.flow.Flow
+
 import android.util.Log.e
 import androidx.lifecycle.ViewModel
 import cz.cvut.fel.zan.entity.Training
@@ -25,22 +27,21 @@ class TrainingViewModel(private val dao: TrainingDAO):ViewModel() {
 
 
 
-    fun addTraining(trainingType: String,
-                            location: String="None",
-                             trainingDate: String= "01/01/1990",
-                            trainingDescription: String="None",
-
-                            burntCalories:Int=0,
-                            duration: Int=0
-                            ): Boolean {
+    fun addTraining(
+        trainingType: String,
+        location: String = "None",
+        trainingDate: String = "01/01/1990",
+        trainingDescription: String = "None",
+        burntCalories: Int = 0,
+        duration: Int = 0
+    ): Boolean {
+        var result = false
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
                 if (isFormValid(trainingType, trainingDescription, trainingDate)) {
 
-                    val parsedDate =
-                        LocalDate.parse(trainingDate, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-                            .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-
+                    val parsedDate = LocalDate.parse(trainingDate, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                        .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
 
                     val training = Training(
                         type = trainingType,
@@ -50,18 +51,18 @@ class TrainingViewModel(private val dao: TrainingDAO):ViewModel() {
                         burntCalories = burntCalories,
                         duration = duration
                     )
+
                     try {
                         dao.insertTraining(training)
-                         true
+                        result = true // Successfully inserted
                     } catch (e: Exception) {
-                        Log.e("TAG", "CHYBA", e)
-                        false
+                        Log.e("TrainingViewModel", "Error inserting training: ", e)
+                        result = false // Insertion failed
                     }
                 }
-
             }
         }
-        return true
+        return result
     }
 
 
@@ -78,5 +79,13 @@ class TrainingViewModel(private val dao: TrainingDAO):ViewModel() {
         } catch (e: Exception) {
             false
         }
+    }
+
+    fun getTraining(trainingId: Int): Training?{
+        return dao.getTrainingById(trainingId)
+    }
+
+    fun getTrainings(): Flow<List<Training>>{
+        return dao.getTrainingsDSC()
     }
 }

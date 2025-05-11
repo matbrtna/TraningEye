@@ -6,16 +6,20 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.RoomWarnings
 import cz.cvut.fel.zan.dao.TrainingDAO
+import cz.cvut.fel.zan.dao.UserDAO
 import cz.cvut.fel.zan.entity.Training
+import cz.cvut.fel.zan.entity.User
 
 @Database(
     entities = [Training::class],
-    version = 4 ,
+    version = 7 ,
     exportSchema = false
 )
 
 abstract class TrainingDatabase: RoomDatabase(){
     abstract val dao: TrainingDAO
+//    abstract val userDao: UserDAO  // DAO for User entity
+
 
     companion object {
         // Singleton prevents multiple instances of database opening at the same time.
@@ -32,7 +36,8 @@ abstract class TrainingDatabase: RoomDatabase(){
                 Room.databaseBuilder(
                     context.applicationContext,
                     TrainingDatabase::class.java,
-                    "playground_database"
+//                    "playground_database"
+                    "trainings.db"
                 )
                     .fallbackToDestructiveMigration()
                     .build()

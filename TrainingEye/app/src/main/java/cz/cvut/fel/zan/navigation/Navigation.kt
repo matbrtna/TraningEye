@@ -1,5 +1,6 @@
 package cz.cvut.fel.zan.navigation
 
+import ProfileView
 import SearchScreen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -25,7 +26,7 @@ import cz.cvut.fel.zan.BottomNavigationItem
 import cz.cvut.fel.zan.models.TrainingViewModel
 import cz.cvut.fel.zan.screens.AddTrainingScreen
 import cz.cvut.fel.zan.screens.HomeScreenView
-import cz.cvut.fel.zan.screens.ProfileView
+//import cz.cvut.fel.zan.screens.ProfileView
 import cz.cvut.fel.zan.screens.TrainingDetailScreen
 import kotlin.Int
 
@@ -36,14 +37,16 @@ fun NavigationHost(navController: NavHostController, viewModel: TrainingViewMode
         startDestination = "home"
     ) {
         composable("search") {
-            SearchScreen { trainingId ->
+            SearchScreen{ trainingId ->
                 navController.navigate("training_detail/$trainingId")
             }
         }
         composable("home") {
-            HomeScreenView { training ->
-                navController.navigate("training_detail/${training.id}")
-            }
+            HomeScreenView(
+                navigateToTrainingDetail = { training ->
+                    navController.navigate("training_detail/${training.id}")
+                },
+                trainingViewModel = viewModel)
         }
         composable(
             "training_detail/{trainingId}",

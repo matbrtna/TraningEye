@@ -22,6 +22,13 @@ import cz.cvut.fel.zan.database.TrainingDatabase
 import cz.cvut.fel.zan.navigation.BottomNavigationBar
 import cz.cvut.fel.zan.navigation.NavigationHost
 import androidx.compose.runtime.Composable
+import cz.cvut.fel.zan.models.SearchViewModel
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.systemBars
+import androidx.core.view.WindowCompat
+import cz.cvut.fel.zan.repository.UserRepository
 
 
 data class BottomNavigationItem(
@@ -42,7 +49,8 @@ class MainActivity : ComponentActivity() {
 
     }
 
-    val viewModel by viewModels<TrainingViewModel>(
+
+    val trainingViewModel by viewModels<TrainingViewModel>(
         factoryProducer = {
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
@@ -55,9 +63,13 @@ class MainActivity : ComponentActivity() {
 
 
 
+
+
+
     @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
             TrainingEyeTheme {
 //                val state by viewModel.state.
@@ -69,6 +81,8 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     Scaffold(
+                        modifier = Modifier.fillMaxSize(),
+                        contentWindowInsets = WindowInsets.systemBars,
                         bottomBar = {
                             BottomNavigationBar(
                                 selectedItemIndex = selectedItemIndex.value,
@@ -84,7 +98,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     ) {
-                        NavigationHost(navController = navController, viewModel =viewModel)
+                        NavigationHost(navController = navController, viewModel =trainingViewModel)
                     }
                 }
             }
@@ -99,12 +113,12 @@ class MainActivity : ComponentActivity() {
 
 
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    TrainingEyeTheme {
-        Text(text = "Hello Android")
-    }
-}
+//@Preview(showBackground = true)
+//@Composable
+//fun GreetingPreview() {
+//    TrainingEyeTheme {
+//        Text(text = "Hello Android")
+//    }
+//}
 
 

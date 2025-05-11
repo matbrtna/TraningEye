@@ -24,6 +24,9 @@ fun AddTrainingScreen(
     var trainingType by rememberSaveable { mutableStateOf("") }
     var trainingLocation by rememberSaveable { mutableStateOf("") }
     var trainingDate by rememberSaveable { mutableStateOf("") }
+    var trainingDescripton by rememberSaveable { mutableStateOf("") }
+    var trainingBurntCalories by rememberSaveable { mutableStateOf("") }
+    var trainingDuration by rememberSaveable { mutableStateOf("") }
     var toastMessage by remember { mutableStateOf<String?>(null) }
 
     // Validace formátu data dd/MM/yyyy
@@ -47,6 +50,7 @@ fun AddTrainingScreen(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .systemBarsPadding()
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -79,6 +83,31 @@ fun AddTrainingScreen(
             isError = trainingDate.isNotEmpty() && !isValidDate(trainingDate),
             keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done)
         )
+
+        OutlinedTextField(
+            value = trainingBurntCalories,
+            onValueChange = { trainingBurntCalories = it },
+            label = { Text("Burnt Calories") },
+            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions.Default.copy(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+            singleLine = true
+        )
+
+        OutlinedTextField(
+            value = trainingDuration,
+            onValueChange = { trainingDuration = it },
+            label = { Text("Duration (minutes)") },
+            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions.Default.copy(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+            singleLine = true
+        )
+        OutlinedTextField(
+            value = trainingDescripton,
+            onValueChange = { trainingDescripton = it },
+            label = { Text("Description of training") },
+            modifier = Modifier.fillMaxWidth(),
+            maxLines = 6
+        )
         if (trainingDate.isNotEmpty() && !isValidDate(trainingDate)) {
             Text(
                 text = "Not a valid format",
@@ -91,12 +120,17 @@ fun AddTrainingScreen(
 
         Button(
             onClick = {
-                if (trainingViewModel.addTraining(trainingType, trainingLocation, trainingDate)) {
+                val burntCaloriesInt = trainingBurntCalories.toIntOrNull() ?: 0
+                val durationInt = trainingDuration.toIntOrNull() ?: 0
+                if (trainingViewModel.addTraining(trainingType, trainingLocation, trainingDate,trainingDescripton,burntCaloriesInt,durationInt)) {
                     toastMessage = "Training added!"
                     // reset
                     trainingType = ""
                     trainingLocation = ""
                     trainingDate = ""
+                    trainingBurntCalories = ""
+                    trainingDuration=""
+                    trainingDescripton=""
                 } else {
                     toastMessage = "Fill the first three field correct way!"
                 }
