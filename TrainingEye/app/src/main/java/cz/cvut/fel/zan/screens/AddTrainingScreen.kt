@@ -24,9 +24,9 @@ fun AddTrainingScreen(
     var trainingType by rememberSaveable { mutableStateOf("") }
     var trainingLocation by rememberSaveable { mutableStateOf("") }
     var trainingDate by rememberSaveable { mutableStateOf("") }
-    var trainingDescripton by rememberSaveable { mutableStateOf("") }
-    var trainingBurntCalories by rememberSaveable { mutableStateOf("") }
-    var trainingDuration by rememberSaveable { mutableStateOf("") }
+    var trainingDescripton by rememberSaveable { mutableStateOf("None") }
+    var trainingBurntCalories by rememberSaveable { mutableStateOf("0") }
+    var trainingDuration by rememberSaveable { mutableStateOf("0") }
     var toastMessage by remember { mutableStateOf<String?>(null) }
 
     // Validace formátu data dd/MM/yyyy
@@ -128,11 +128,11 @@ fun AddTrainingScreen(
                     trainingType = ""
                     trainingLocation = ""
                     trainingDate = ""
-                    trainingBurntCalories = ""
-                    trainingDuration=""
-                    trainingDescripton=""
+                    trainingBurntCalories = "0"
+                    trainingDuration="0"
+                    trainingDescripton="None"
                 } else {
-                    toastMessage = "Fill the first three field correct way!"
+                    toastMessage = "Fill the fields correct way!"
                 }
             },
             modifier = Modifier.fillMaxWidth(),
