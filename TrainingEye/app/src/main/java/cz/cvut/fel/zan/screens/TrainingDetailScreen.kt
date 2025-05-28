@@ -88,7 +88,7 @@ fun TrainingDetailScreen(trainingId: Int) {
 //            contentWindowInsets = WindowInsets.systemBars,
             topBar = {
                 TopAppBar(
-                    title = { Text("Detail tréninku") },
+                    title = { Text("Training detail") },
                     actions = {
                         IconButton(onClick = { isEditing = !isEditing }) {
                             Icon(

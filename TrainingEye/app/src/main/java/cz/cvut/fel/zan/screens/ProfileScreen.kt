@@ -1,4 +1,8 @@
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -9,31 +13,60 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import  cz.cvut.fel.zan.models.ProfileViewModel
 import cz.cvut.fel.zan.R
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import cz.cvut.fel.zan.entity.User
+import androidx.compose.runtime.setValue
+import coil.compose.rememberAsyncImagePainter
 
 
 @Composable
 fun ProfileView() {
-    // Představme si nějakého ukázkového uživatele
-    val user = User(
-        username = "zan123",
-        name = "Jan",
-        lastName = "Novák",
-        weight = 75f,  // kg
-        height = 1.8f  // m
-    )
+    val context = LocalContext.current
+    val viewModel = remember { ProfileViewModel(context) }
+    val user by viewModel.userFlow.collectAsState()
+    val profileUri by viewModel.profilePictureUriFlow.collectAsState()
+
+
+    var isEditing by remember { mutableStateOf(false) }
+
+    var username by remember { mutableStateOf(user.username) }
+    var name by remember { mutableStateOf(user.name) }
+    var lastName by remember { mutableStateOf(user.lastName) }
+    var weight by remember { mutableStateOf(user.weight.toString()) }
+    var height by remember { mutableStateOf(user.height.toString()) }
+    var imageUri by remember { mutableStateOf<Uri?>(null) }
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            viewModel.saveProfilePictureUri(it)
+        }
+    }
+
+
+// Launcher pro výběr obrázku
 
     Surface(
         modifier = Modifier.fillMaxSize().systemBarsPadding(),
@@ -41,7 +74,7 @@ fun ProfileView() {
     ) {
         Box(
             modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center // Zarovná obsah na střed
+            contentAlignment = Alignment.Center
         ) {
             Column(
                 modifier = Modifier
@@ -49,39 +82,84 @@ fun ProfileView() {
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
-                    text = "User Profile",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(bottom = 24.dp)
-                )
-                Image(
-                    painter = painterResource(id = R.drawable.profile_picture), // Obrázek ze složky drawable
-                    contentDescription = "Profile Picture",
-                    modifier = Modifier
-                        .size(120.dp) // Velikost obrázku
-                        .padding(bottom = 24.dp)
-                        .clip(CircleShape) // Kulatý tvar
-                )
+                Text("User profile", style = MaterialTheme.typography.headlineMedium)
+                Spacer(Modifier.height(16.dp))
 
-                Text("Username: ${user.username}", fontSize = 18.sp)
-                Spacer(modifier = Modifier.height(8.dp))
+                if (profileUri != null) {
+                    Image(
+                        painter = rememberAsyncImagePainter(profileUri),
+                        contentDescription = "Profile Picture",
+                        modifier = Modifier
+                            .size(120.dp)
+                            .clip(CircleShape)
+                    )
+                } else {
+                    Image(
+                        painter = painterResource(R.drawable.profile_picture), // záložní obrázek
+                        contentDescription = "Default Profile Picture",
+                        modifier = Modifier
+                            .size(120.dp)
+                            .clip(CircleShape)
+                    )
+                }
 
-                Text("Name: ${user.name} ${user.lastName}", fontSize = 18.sp)
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(Modifier.height(8.dp))
 
-                Text("Weight: ${user.weight} kg", fontSize = 18.sp)
-                Spacer(modifier = Modifier.height(8.dp))
+                Button(onClick = {
+                    imagePickerLauncher.launch("image/*")
+                }) {
+                    Text("Změnit profilový obrázek")
+                }
+                Spacer(Modifier.height(24.dp))
 
-                Text("Height: ${user.height} m", fontSize = 18.sp)
-                Spacer(modifier = Modifier.height(8.dp))
+                if (isEditing) {
+                    // EDIT MODE
+                    OutlinedTextField(value = username, onValueChange = { username = it }, label = { Text("Username") })
+                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") })
+                    OutlinedTextField(value = lastName, onValueChange = { lastName = it }, label = { Text("Last Name") })
+                    OutlinedTextField(value = weight, onValueChange = { weight = it }, label = { Text("Weight (kg)") })
+                    OutlinedTextField(value = height, onValueChange = { height = it }, label = { Text("Height (m)") })
 
-                Text(
-                    "BMI: ${String.format("%.2f", user.bmi)}",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                    Spacer(Modifier.height(16.dp))
+                    Button(onClick = {
+                        val w = weight.toFloatOrNull() ?: 0f
+                        val h = height.toFloatOrNull() ?: 0f
+                        val updatedUser = User(username, name, lastName, w, h)
+                        viewModel.saveUser(updatedUser)
+                        isEditing = false
+                    }) {
+                        Text("Uložit")
+                    }
+                } else {
+                    // READ-ONLY MODE
+                    Text("Username: ${user.username}", fontSize = 18.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Name: ${user.name} ${user.lastName}", fontSize = 18.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Weight: ${user.weight} kg", fontSize = 18.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Height: ${user.height} m", fontSize = 18.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "BMI: ${String.format("%.2f", user.bmi)}",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    Spacer(Modifier.height(16.dp))
+                    Button(onClick = {
+                        // Přepnout do editačního režimu
+                        username = user.username
+                        name = user.name
+                        lastName = user.lastName
+                        weight = user.weight.toString()
+                        height = user.height.toString()
+                        isEditing = true
+                    }) {
+                        Text("Upravit")
+                    }
+                }
             }
         }
     }

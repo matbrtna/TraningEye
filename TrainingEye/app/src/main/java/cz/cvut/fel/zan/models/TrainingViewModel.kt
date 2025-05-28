@@ -15,6 +15,7 @@ import java.time.format.DateTimeFormatter
 import androidx.lifecycle.viewModelScope
 import cz.cvut.fel.zan.SortType
 import cz.cvut.fel.zan.dao.TrainingDAO
+import cz.cvut.fel.zan.repository.TrainingRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
@@ -23,7 +24,7 @@ import kotlinx.coroutines.withContext
 
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class TrainingViewModel(private val dao: TrainingDAO):ViewModel() {
+class TrainingViewModel(private val dao: TrainingDAO,private val repository: TrainingRepository):ViewModel() {
 
 
 
@@ -63,6 +64,24 @@ class TrainingViewModel(private val dao: TrainingDAO):ViewModel() {
             }
         }
         return result
+    }
+
+    private val _remoteTraining = MutableStateFlow<Training?>(null)
+    val remoteTraining: StateFlow<Training?> = _remoteTraining
+
+    fun loadTrainingFromApi(id: Int) {
+        viewModelScope.launch {
+            try {
+                val training = repository.fetchTrainingById(id)
+                _remoteTraining.value = training
+
+                // Volitelně můžeš rovnou uložit i do Room:
+                dao.insertTraining(training)
+
+            } catch (e: Exception) {
+                Log.e("TrainingViewModel", "API error", e)
+            }
+        }
     }
 
 
