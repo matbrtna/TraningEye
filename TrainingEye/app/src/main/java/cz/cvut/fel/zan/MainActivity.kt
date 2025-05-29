@@ -1,6 +1,10 @@
 package cz.cvut.fel.zan
 
 import android.annotation.SuppressLint
+import android.app.AlarmManager
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -27,7 +31,9 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.ui.text.font.FontVariation.Settings
 import androidx.core.view.WindowCompat
+import cz.cvut.fel.zan.repository.TrainingRepository
 import cz.cvut.fel.zan.repository.UserRepository
 
 
@@ -48,6 +54,7 @@ class MainActivity : ComponentActivity() {
         ).fallbackToDestructiveMigration().build()
 
     }
+    val repository = TrainingRepository()
 
 
     val trainingViewModel by viewModels<TrainingViewModel>(
@@ -55,7 +62,7 @@ class MainActivity : ComponentActivity() {
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return TrainingViewModel(db.dao) as T
+                    return TrainingViewModel(db.dao,repository) as T
                 }
             }
         }
@@ -70,6 +77,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        requestNotificationPermission()
+        requestExactAlarmPermission()
+
         setContent {
             TrainingEyeTheme {
 //                val state by viewModel.state.
@@ -101,6 +111,29 @@ class MainActivity : ComponentActivity() {
                         NavigationHost(navController = navController, viewModel =trainingViewModel)
                     }
                 }
+            }
+        }
+    }
+    private fun requestNotificationPermission() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                requestPermissions(
+                    arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                    1001
+                )
+            }
+        }
+    }
+    private fun requestExactAlarmPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val alarmManager = getSystemService(AlarmManager::class.java)
+            if (!alarmManager.canScheduleExactAlarms()) {
+                val intent = Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                    data = android.net.Uri.parse("package:$packageName")
+                }
+                startActivity(intent)
             }
         }
     }

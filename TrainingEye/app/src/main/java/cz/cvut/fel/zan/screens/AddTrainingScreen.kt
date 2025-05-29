@@ -122,7 +122,7 @@ fun AddTrainingScreen(
             onClick = {
                 val burntCaloriesInt = trainingBurntCalories.toIntOrNull() ?: 0
                 val durationInt = trainingDuration.toIntOrNull() ?: 0
-                if (trainingViewModel.addTraining(trainingType, trainingLocation, trainingDate,trainingDescripton,burntCaloriesInt,durationInt)) {
+                if (trainingViewModel.addTraining(context,trainingType, trainingLocation, trainingDate,trainingDescripton,burntCaloriesInt,durationInt)) {
                     toastMessage = "Training added!"
                     // reset
                     trainingType = ""

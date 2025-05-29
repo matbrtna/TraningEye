@@ -22,13 +22,22 @@ class TrainingRepository {
         }
     }
 
-    suspend fun createTraining(trainingRequest: TrainingRequest): Result<TrainingResponse> {
+    suspend fun createTraining(training: Training): Result<Training> {
         return try {
-            val response = ApiClient.api.createTraining(trainingRequest)
-            if (response.isSuccessful) {
-                Result.success(response.body()!!)
+            val request = TrainingRequest(
+                type = training.type,
+                location = training.location,
+                date = training.date,
+                description = training.description,
+                burntCalories = training.burntCalories,
+                duration = training.duration
+            )
+
+            val response = ApiClient.api.createTraining(request)
+            if (response.isSuccessful && response.body() != null) {
+                Result.success(response.body()!!.toEntity())
             } else {
-                Result.failure(Exception("Chyba při vytváření: ${response.code()}"))
+                Result.failure(Exception("Api error: ${response.code()}"))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -38,7 +47,20 @@ class TrainingRepository {
     suspend fun fetchTrainingById(id: Int): Training {
         val result = getTraining(id)
         return result.getOrElse {
-            throw it // nebo můžeš vrátit fallback hodnotu
+            throw it
         }.toEntity()
+    }
+
+    suspend fun updateTraining(id: Int, training: TrainingRequest): Result<TrainingResponse> {
+        return try {
+            val response = ApiClient.api.updateTraining(id, training)
+            if (response.isSuccessful) {
+                Result.success(response.body()!!)
+            } else {
+                Result.failure(Exception("Error ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 }

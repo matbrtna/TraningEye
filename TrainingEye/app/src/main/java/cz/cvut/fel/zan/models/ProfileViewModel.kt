@@ -9,8 +9,14 @@ import cz.cvut.fel.zan.entity.User
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
-import androidx.compose.runtime.collectAsState
+import cz.cvut.fel.zan.UserPreferencesKeys.PROFILE_PIC_KEY
+import cz.cvut.fel.zan.dataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import java.io.File
 
 
 class ProfileViewModel(private val context: Context) : ViewModel() {
@@ -34,10 +40,29 @@ class ProfileViewModel(private val context: Context) : ViewModel() {
         }
     }
 
+//    fun saveProfilePictureUri(uri: Uri) {
+//        viewModelScope.launch {
+//            UserPreferencesManager.saveProfilePictureUri(context, uri)
+//        }
+//    }
     fun saveProfilePictureUri(uri: Uri) {
-        viewModelScope.launch {
-            UserPreferencesManager.saveProfilePictureUri(context, uri)
+    viewModelScope.launch {
+        val inputStream = context.contentResolver.openInputStream(uri)
+        val file = File(context.filesDir, "profile.jpg")
+        inputStream?.use { input ->
+            file.outputStream().use { output ->
+                input.copyTo(output)
+            }
         }
+
+        // Save path (can be just name, depending on your needs)
+        UserPreferencesManager.saveProfilePictureUri(context, file.toURI().toString())
+    }
+}
+    fun readProfilePictureUri(context: Context): Flow<Uri?> = flow {
+        val uriString = context.dataStore.data.map { it[PROFILE_PIC_KEY] ?: "" }.first()
+        val file = File(context.filesDir, "profile.jpg")
+        emit(if (file.exists()) Uri.fromFile(file) else null)
     }
 
     val profilePictureUriFlow: StateFlow<Uri?> =

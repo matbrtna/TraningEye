@@ -5,6 +5,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 
 interface ApiService {
@@ -14,4 +15,10 @@ interface ApiService {
 
     @POST("trainings")
     suspend fun createTraining(@Body training: TrainingRequest): Response<TrainingResponse>
+
+    @PUT("trainings/{id}")
+    suspend fun updateTraining(
+        @Path("id") id: Int,
+        @Body training: TrainingRequest
+    ): Response<TrainingResponse>
 }

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 import cz.cvut.fel.zan.entity.User
+import androidx.core.net.toUri
 
 object UserPreferencesManager {
 
@@ -29,14 +30,15 @@ object UserPreferencesManager {
             prefs[UserPreferencesKeys.HEIGHT] = height
         }
     }
-    suspend fun saveProfilePictureUri(context: Context, uri: Uri) {
+    suspend fun saveProfilePictureUri(context: Context, uri: String) {
         context.dataStore.edit { preferences ->
             preferences[PROFILE_PICTURE_URI_KEY] = uri.toString()
         }
     }
+
     fun readProfilePictureUri(context: Context): Flow<Uri?> {
         return context.dataStore.data.map { preferences ->
-            preferences[PROFILE_PICTURE_URI_KEY]?.let { Uri.parse(it) }
+            preferences[PROFILE_PICTURE_URI_KEY]?.toUri()
         }
     }
 

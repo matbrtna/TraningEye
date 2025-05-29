@@ -1,5 +1,7 @@
 package cz.cvut.fel.zan.screens
 
+import android.R
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,31 +51,29 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.sp
 import java.time.format.DateTimeParseException
 
 @Composable
 fun TrainingDetailScreen(trainingId: Int) {
     val context = LocalContext.current
     val dao = remember { TrainingDatabase.getDatabase(context).dao }
-    val viewModel: TrainingDetailViewModel = viewModel(
-        factory = TrainingDetailViewModelFactory(dao)
-    )
+    val viewModel: TrainingDetailViewModel = viewModel(factory = TrainingDetailViewModelFactory(dao))
 
     val trainingState by viewModel.training.collectAsState()
     val training = trainingState
     var showErrorDialog by remember { mutableStateOf(false) }
-    // Spustí se při prvním vykreslení
+
     LaunchedEffect(Unit) {
         viewModel.loadTraining(trainingId)
     }
 
     if (training != null) {
-        // Stavová proměnná pro přepínání mezi zobrazením a editací
         var isEditing by rememberSaveable { mutableStateOf(false) }
 
-
-        // Stavové proměnné pro editaci
         var type by rememberSaveable { mutableStateOf(training.type) }
         var location by rememberSaveable { mutableStateOf(training.location) }
         var dateText by rememberSaveable { mutableStateOf(training.date) }
@@ -81,115 +81,53 @@ fun TrainingDetailScreen(trainingId: Int) {
         var duration by rememberSaveable { mutableStateOf(training.duration.toString()) }
         var description by rememberSaveable { mutableStateOf(training.description) }
 
-        val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
-
         Scaffold(
             modifier = Modifier.fillMaxSize().systemBarsPadding(),
-//            contentWindowInsets = WindowInsets.systemBars,
             topBar = {
                 TopAppBar(
-                    title = { Text("Training detail") },
+                    title = { Text("Training Detail", fontSize = MaterialTheme.typography.h6.fontSize) },
+                    backgroundColor = MaterialTheme.colors.primary,
                     actions = {
                         IconButton(onClick = { isEditing = !isEditing }) {
                             Icon(
                                 imageVector = if (isEditing) Icons.Default.Check else Icons.Default.Edit,
-                                contentDescription = if (isEditing) "Uložit" else "Upravit"
+                                contentDescription = if (isEditing) "Save" else "Edit"
                             )
                         }
                     }
                 )
             }
-        ) { paddingValues ->
+        ) { padding ->
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(16.dp)
+                    .padding(padding)
+                    .padding(20.dp)
+                    .fillMaxSize(),
+                verticalArrangement = Arrangement.Top
             ) {
                 if (isEditing) {
-                    // Editační pole
-                    OutlinedTextField(
-                        value = type,
-                        onValueChange = { type = it },
-                        label = { Text("Typ") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    TrainingTextField("Type of training", type) { type = it }
+                    TrainingTextField("Place", location) { location = it }
+                    TrainingTextField("Date (dd/MM/yyyy)", dateText) { dateText = it }
+                    TrainingTextField("Burnt calories", burntCalories, KeyboardType.Number) { burntCalories = it }
+                    TrainingTextField("Duration (minutes)", duration, KeyboardType.Number) { duration = it }
+                    TrainingTextField("Notes", description, multiline = true) { description = it }
 
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    OutlinedTextField(
-                        value = location,
-                        onValueChange = { location = it },
-                        label = { Text("Místo") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    OutlinedTextField(
-                        value = dateText,
-                        onValueChange = { dateText = it },
-                        label = { Text("Datum (dd/MM/yyyy)") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    OutlinedTextField(
-                        value = burntCalories,
-                        onValueChange = { burntCalories = it },
-                        label = { Text("Spálené kalorie") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    OutlinedTextField(
-                        value = duration,
-                        onValueChange = { duration = it },
-                        label = { Text("Délka (minuty)") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    OutlinedTextField(
-                        value = description,
-                        onValueChange = { description = it },
-                        label = { Text("Poznámky") },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(100.dp)
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
 
                     Button(
                         onClick = {
-                            val possibleFormats = listOf("dd/MM/yyyy", "yyyy-MM-dd")
-                            var parsedDate: LocalDate? = null
-
-                            for (format in possibleFormats) {
-                                try {
-                                    val formatter = DateTimeFormatter.ofPattern(format)
-                                    parsedDate = LocalDate.parse(dateText, formatter)
-                                    break
-                                } catch (e: DateTimeParseException) {
-
-                                }
-                            }
-
-                            if (parsedDate == null) {
-                                showErrorDialog = true
+                            val parsedDate = try {
+                                LocalDate.parse(dateText, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                            } catch (e: DateTimeParseException) {
+                                null
                             }
 
                             val calories = burntCalories.toIntOrNull()
                             val durationMinutes = duration.toIntOrNull()
 
                             if (parsedDate != null && calories != null && durationMinutes != null) {
-                                val updatedTraining = training.copy(
+                                val updated = training.copy(
                                     type = type,
                                     location = location,
                                     date = parsedDate.toString(),
@@ -197,50 +135,90 @@ fun TrainingDetailScreen(trainingId: Int) {
                                     duration = durationMinutes,
                                     description = description
                                 )
-                                viewModel.updateTraining(updatedTraining)
+                                viewModel.updateTraining(updated)
                                 isEditing = false
                             } else {
                                 showErrorDialog = true
                             }
                         },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(60.dp)
                     ) {
-                        Text("Uložit změny")
+                        Text("Save Changes", fontSize = MaterialTheme.typography.h6.fontSize)
                     }
                 } else {
-                    // Zobrazení údajů
-                    Text("Typ: $type", style = MaterialTheme.typography.body1)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text("Místo: $location", style = MaterialTheme.typography.body1)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text("Datum: $dateText", style = MaterialTheme.typography.body1)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text("Spálené kalorie: $burntCalories", style = MaterialTheme.typography.body1)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text("Délka (minuty): $duration", style = MaterialTheme.typography.body1)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text("Poznámky: $description", style = MaterialTheme.typography.body1)
+                    DetailItem("Type", type)
+                    DetailItem("Place", location)
+                    DetailItem("Date", dateText)
+                    DetailItem("Calories", burntCalories)
+                    DetailItem("Duration (min)", duration)
+                    DetailItem("Notes", description)
                 }
+                Spacer(modifier = Modifier.height(32.dp))
+
+                // TADY vlož logo pod pole
+                Image(
+                    painter = painterResource(id = cz.cvut.fel.zan.R.drawable.logo_trans),
+                    contentDescription = "Logo",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(160.dp) // nebo jiná výška
+                )
             }
+
         }
     } else {
         Text(
-            text = "Trénink nenalezen",
+            text = "Training not found",
             color = Color.Red,
+            fontSize = MaterialTheme.typography.h6.fontSize,
             modifier = Modifier.padding(24.dp)
         )
     }
+
     if (showErrorDialog) {
         AlertDialog(
             onDismissRequest = { showErrorDialog = false },
-            title = { Text("Chyba") },
-            text = { Text("Zadané datum není ve správném formátu. Použijte formát yyyy-mm-dd.") },
+            title = { Text("Invalid input", fontSize = MaterialTheme.typography.h6.fontSize) },
+            text = { Text("Please use format: dd/MM/yyyy and enter only valid numbers.") },
             confirmButton = {
                 Button(onClick = { showErrorDialog = false }) {
-                    Text("OK")
+                    Text("OK", fontSize = MaterialTheme.typography.h6.fontSize)
                 }
             }
         )
     }
 }
 
+@Composable
+fun TrainingTextField(
+    label: String,
+    value: String,
+    keyboardType: KeyboardType = KeyboardType.Text,
+    multiline: Boolean = false,
+    onValueChange: (String) -> Unit
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label, fontSize = MaterialTheme.typography.subtitle1.fontSize) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp)
+            .height(if (multiline) 120.dp else 64.dp),
+        keyboardOptions = KeyboardOptions.Default.copy(keyboardType = keyboardType),
+        singleLine = !multiline,
+        textStyle = MaterialTheme.typography.body1.copy(fontSize = 18.sp)
+    )
+}
+
+@Composable
+fun DetailItem(title: String, value: String) {
+    Column(modifier = Modifier.padding(vertical = 6.dp)) {
+        Text(text = "$title:", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        Text(text = value, fontSize = 17.sp)
+        Spacer(modifier = Modifier.height(6.dp))
+    }
+}

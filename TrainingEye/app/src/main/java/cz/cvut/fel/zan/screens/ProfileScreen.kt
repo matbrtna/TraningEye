@@ -36,6 +36,7 @@ import  cz.cvut.fel.zan.models.ProfileViewModel
 import cz.cvut.fel.zan.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import cz.cvut.fel.zan.entity.User
 import androidx.compose.runtime.setValue
 import coil.compose.rememberAsyncImagePainter
@@ -46,24 +47,33 @@ fun ProfileView() {
     val context = LocalContext.current
     val viewModel = remember { ProfileViewModel(context) }
     val user by viewModel.userFlow.collectAsState()
-    val profileUri by viewModel.profilePictureUriFlow.collectAsState()
+//    val profileUri by viewModel.profilePictureUriFlow.collectAsState()
+    val profileUri by viewModel.profilePictureUriFlow
+        .collectAsState(initial = null)
 
+    var isEditing by rememberSaveable { mutableStateOf(false) }
 
-    var isEditing by remember { mutableStateOf(false) }
-
-    var username by remember { mutableStateOf(user.username) }
-    var name by remember { mutableStateOf(user.name) }
-    var lastName by remember { mutableStateOf(user.lastName) }
-    var weight by remember { mutableStateOf(user.weight.toString()) }
-    var height by remember { mutableStateOf(user.height.toString()) }
-    var imageUri by remember { mutableStateOf<Uri?>(null) }
+    var username by rememberSaveable { mutableStateOf(user.username) }
+    var name by rememberSaveable { mutableStateOf(user.name) }
+    var lastName by rememberSaveable { mutableStateOf(user.lastName) }
+    var weight by rememberSaveable { mutableStateOf(user.weight.toString()) }
+    var height by rememberSaveable { mutableStateOf(user.height.toString()) }
+    var imageUri by rememberSaveable { mutableStateOf<Uri?>(profileUri) }
+//    val imagePickerLauncher = rememberLauncherForActivityResult(
+//        contract = ActivityResultContracts.GetContent()
+//    ) { uri: Uri? ->
+//        uri?.let {
+//            viewModel.saveProfilePictureUri(it)
+//        }
+//    }
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         uri?.let {
-            viewModel.saveProfilePictureUri(it)
+            viewModel.saveProfilePictureUri(it) // <-- TADY uložíš obrázek přes ViewModel
         }
     }
+
 
 
 // Launcher pro výběr obrázku
@@ -108,7 +118,7 @@ fun ProfileView() {
                 Button(onClick = {
                     imagePickerLauncher.launch("image/*")
                 }) {
-                    Text("Změnit profilový obrázek")
+                    Text("Change profile picture")
                 }
                 Spacer(Modifier.height(24.dp))
 
@@ -128,7 +138,7 @@ fun ProfileView() {
                         viewModel.saveUser(updatedUser)
                         isEditing = false
                     }) {
-                        Text("Uložit")
+                        Text("Save")
                     }
                 } else {
                     // READ-ONLY MODE
@@ -157,7 +167,7 @@ fun ProfileView() {
                         height = user.height.toString()
                         isEditing = true
                     }) {
-                        Text("Upravit")
+                        Text("Edit")
                     }
                 }
             }

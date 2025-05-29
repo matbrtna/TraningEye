@@ -9,6 +9,7 @@ data class TrainingRequest(
     var location: String = "None",
     var date: String="01/01/2000",
     val trainingDescription: String = "None",
+    val description: String = "None",
     val burntCalories: Int = 0,
     val duration: Int = 0
 )

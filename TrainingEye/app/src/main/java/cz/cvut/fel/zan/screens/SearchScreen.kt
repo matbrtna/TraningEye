@@ -33,6 +33,7 @@ import androidx.compose.material3.Button
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 
+
 @Composable
 fun SearchScreen(navigateToTraining: (Int) -> Unit) {
     val context = LocalContext.current
