@@ -19,19 +19,18 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40,
+    primary = Color(0xFF4A90E2),       // jemně modrá (hlavní barva)
+    secondary = Color(0xFF50E3C2),     // tyrkysová
+    tertiary = Color(0xFFFFA07A),      // lososová
 
+    background = Color(0xFFEAEEEE),    // světlé šedé pozadí (zachováno)
+    surface = Color(0xFFF6D296),       // teplá písková (zachováno)
 
-    background = Color(0xffeaeeee),    // světle šedé pozadí
-    surface    = Color(0xfff6d296),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-
+    onPrimary = Color.White,           // text na modré
+    onSecondary = Color.Black,         // text na tyrkysové
+    onTertiary = Color.Black,          // text na lososové
+    onBackground = Color(0xFF1C1B1F),  // text na pozadí
+    onSurface = Color(0xFF1C1B1F)
 )
 
 @Composable

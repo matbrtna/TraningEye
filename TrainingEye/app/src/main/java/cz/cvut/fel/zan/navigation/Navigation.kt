@@ -28,8 +28,12 @@ import cz.cvut.fel.zan.screens.AddTrainingScreen
 import cz.cvut.fel.zan.screens.HomeScreenView
 //import cz.cvut.fel.zan.screens.ProfileView
 import cz.cvut.fel.zan.screens.TrainingDetailScreen
-import kotlin.Int
+//import kotlin.Int
+//import com.google.accompanist.navigation.animation.AnimatedNavHost
+//import com.google.accompanist.navigation.animation.composable
+import androidx.compose.animation.*
 
+@OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun NavigationHost(navController: NavHostController, viewModel: TrainingViewModel ) {
     NavHost(

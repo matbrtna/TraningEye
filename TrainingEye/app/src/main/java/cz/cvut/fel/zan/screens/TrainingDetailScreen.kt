@@ -1,6 +1,8 @@
 package cz.cvut.fel.zan.screens
 
 import android.R
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,6 +53,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -66,9 +69,20 @@ fun TrainingDetailScreen(trainingId: Int) {
     val trainingState by viewModel.training.collectAsState()
     val training = trainingState
     var showErrorDialog by remember { mutableStateOf(false) }
+    var visible by remember { mutableStateOf(false) }
 
+    val alpha by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = tween(durationMillis = 600)
+    )
+
+    val scale by animateFloatAsState(
+        targetValue = if (visible) 1f else 0.95f,
+        animationSpec = tween(durationMillis = 600)
+    )
     LaunchedEffect(Unit) {
         viewModel.loadTraining(trainingId)
+        visible=true
     }
 
     if (training != null) {
@@ -82,7 +96,11 @@ fun TrainingDetailScreen(trainingId: Int) {
         var description by rememberSaveable { mutableStateOf(training.description) }
 
         Scaffold(
-            modifier = Modifier.fillMaxSize().systemBarsPadding(),
+            modifier = Modifier.fillMaxSize().systemBarsPadding() .graphicsLayer(
+                alpha = alpha,
+                scaleX = scale,
+                scaleY = scale
+            ),
             topBar = {
                 TopAppBar(
                     title = { Text("Training Detail", fontSize = MaterialTheme.typography.h6.fontSize) },
@@ -157,15 +175,16 @@ fun TrainingDetailScreen(trainingId: Int) {
                 }
                 Spacer(modifier = Modifier.height(32.dp))
 
-                // TADY vlož logo pod pole
-                Image(
-                    painter = painterResource(id = cz.cvut.fel.zan.R.drawable.logo_trans),
-                    contentDescription = "Logo",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(160.dp) // nebo jiná výška
-                )
+//                // TADY vlož logo pod pole
+//                Image(
+//                    painter = painterResource(id = cz.cvut.fel.zan.R.drawable.logo_trans),
+//                    contentDescription = "Logo",
+//                    contentScale = ContentScale.Fit,
+//                    modifier = Modifier
+//                        .fillMaxWidth()
+//                        .height(160.dp) // nebo jiná výška
+//                )
+                AnimatedLogo2()
             }
 
         }
@@ -221,4 +240,38 @@ fun DetailItem(title: String, value: String) {
         Text(text = value, fontSize = 17.sp)
         Spacer(modifier = Modifier.height(6.dp))
     }
+}
+
+@Composable
+fun AnimatedLogo2() {
+    // Stav pro velikost (škálování)
+    var visible by remember { mutableStateOf(false) }
+
+    val scale by animateFloatAsState(
+        targetValue = if (visible) 1f else 1.5f,
+        animationSpec = tween(durationMillis = 600)
+    )
+
+    val alpha by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = tween(durationMillis = 600)
+    )
+
+    LaunchedEffect(Unit) {
+        visible = true
+    }
+
+    Image(
+        painter = painterResource(id = cz.cvut.fel.zan.R.drawable.logo_trans),
+        contentDescription = "Logo",
+        contentScale = ContentScale.Fit,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 4.dp)
+            .graphicsLayer(
+                scaleX = scale,
+                scaleY = scale,
+                alpha = alpha
+            )
+    )
 }

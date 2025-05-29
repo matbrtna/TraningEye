@@ -9,7 +9,7 @@ import android.content.Intent
 import androidx.annotation.RequiresPermission
 
 //@RequiresPermission(Manifest.permission.SCHEDULE_EXACT_ALARM)
-@SuppressLint("ServiceCast")
+@SuppressLint("ServiceCast", "ScheduleExactAlarm")
 fun setAlarm(context: Context, timeInMillis: Long) {
     val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     val intent = Intent(context, AlarmReceiver::class.java)

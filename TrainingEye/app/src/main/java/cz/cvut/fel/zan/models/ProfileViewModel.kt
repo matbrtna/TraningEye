@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 import java.io.File
 
 
@@ -27,6 +29,12 @@ class ProfileViewModel(private val context: Context) : ViewModel() {
             initialValue = User("", "", "", 0f, 0f)
         )
 
+    val retrofit = Retrofit.Builder()
+        .baseUrl("https://tvuj.server.cz/api/") // Změň na vlastní endpoint
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+
+//    val trainingApi = retrofit.create(TrainingApiService::class.java)
     fun saveUser(user: User) {
         viewModelScope.launch {
             UserPreferencesManager.saveUser(
