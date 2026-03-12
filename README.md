@@ -109,4 +109,4 @@ A Retrofit client is configured in `api/ApiClient.kt`. The `BASE_URL` defaults t
 
 ## Author
 
-Matyáš Brtna — CVUT FEL (Czech Technical University in Prague, Faculty of Electrical Engineering)
+Matouš Brtna — CVUT FEL (Czech Technical University in Prague, Faculty of Electrical Engineering)

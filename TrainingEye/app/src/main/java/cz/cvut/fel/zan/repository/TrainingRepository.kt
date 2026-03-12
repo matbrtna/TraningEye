@@ -1,6 +1,5 @@
 package cz.cvut.fel.zan.repository
 
-
 import cz.cvut.fel.zan.api.ApiClient
 import cz.cvut.fel.zan.api.TrainingRequest
 import cz.cvut.fel.zan.api.TrainingResponse
@@ -13,9 +12,11 @@ class TrainingRepository {
         return try {
             val response = ApiClient.api.getTraining(id)
             if (response.isSuccessful) {
-                Result.success(response.body()!!)
+                val body = response.body()
+                    ?: return Result.failure(Exception("Empty response body"))
+                Result.success(body)
             } else {
-                Result.failure(Exception("Chyba: ${response.code()}"))
+                Result.failure(Exception("Error: ${response.code()}"))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -32,12 +33,12 @@ class TrainingRepository {
                 burntCalories = training.burntCalories,
                 duration = training.duration
             )
-
             val response = ApiClient.api.createTraining(request)
-            if (response.isSuccessful && response.body() != null) {
-                Result.success(response.body()!!.toEntity())
+            val body = response.body()
+            if (response.isSuccessful && body != null) {
+                Result.success(body.toEntity())
             } else {
-                Result.failure(Exception("Api error: ${response.code()}"))
+                Result.failure(Exception("API error: ${response.code()}"))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -46,18 +47,18 @@ class TrainingRepository {
 
     suspend fun fetchTrainingById(id: Int): Training {
         val result = getTraining(id)
-        return result.getOrElse {
-            throw it
-        }.toEntity()
+        return result.getOrElse { throw it }.toEntity()
     }
 
     suspend fun updateTraining(id: Int, training: TrainingRequest): Result<TrainingResponse> {
         return try {
             val response = ApiClient.api.updateTraining(id, training)
             if (response.isSuccessful) {
-                Result.success(response.body()!!)
+                val body = response.body()
+                    ?: return Result.failure(Exception("Empty response body"))
+                Result.success(body)
             } else {
-                Result.failure(Exception("Error ${response.code()}"))
+                Result.failure(Exception("Error: ${response.code()}"))
             }
         } catch (e: Exception) {
             Result.failure(e)

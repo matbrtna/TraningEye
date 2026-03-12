@@ -2,5 +2,5 @@ package cz.cvut.fel.zan
 
 enum class SortType {
     ID,
-    Date,
+    DATE,
 }
