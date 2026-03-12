@@ -13,77 +13,66 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-//noinspection UsingMaterialAndMaterial3Libraries
-import androidx.compose.material.MaterialTheme
-//noinspection UsingMaterialAndMaterial3Libraries
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import cz.cvut.fel.zan.TrainingListItem
-import cz.cvut.fel.zan.entity.Training
-import cz.cvut.fel.zan.models.TrainingViewModel
-import java.time.LocalDate
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import cz.cvut.fel.zan.R
-
+import cz.cvut.fel.zan.TrainingListItem
+import cz.cvut.fel.zan.entity.Training
+import cz.cvut.fel.zan.models.TrainingViewModel
 
 @Composable
-fun HomeScreenView(navigateToTrainingDetail: (Training) -> Unit,trainingViewModel: TrainingViewModel) {
-
-    val trainingsFlow=trainingViewModel.getTrainingsByDateDesc()
+fun HomeScreenView(navigateToTrainingDetail: (Training) -> Unit, trainingViewModel: TrainingViewModel) {
+    val trainingsFlow = trainingViewModel.getTrainingsByDateDesc()
     val trainings by trainingsFlow.collectAsState(initial = emptyList())
     val totalCalories = trainings.sumOf { it.burntCalories }
     val totalDuration = trainings.sumOf { it.duration }
     val trainingCount = trainings.size
 
-    Column(modifier = Modifier
-        .fillMaxSize()
-        .padding(16.dp).systemBarsPadding()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+            .systemBarsPadding()
     ) {
-//        Image(
-//            painter = painterResource(id = R.drawable.logo_trans), // Nahraď podle názvu tvého obrázku
-//            contentDescription = "Logo",
-//            contentScale = ContentScale.Fit,
-//            modifier = Modifier
-//                .fillMaxWidth()
-//                .padding(bottom = 4.dp)
-//        )
         AnimatedLogo()
         Text(
             text = "Number of trainings: $trainingCount",
-            style = MaterialTheme.typography.h6,
+            style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(bottom = 4.dp)
         )
         Text(
             text = "Overall burnt calories: $totalCalories kcal",
-            style = MaterialTheme.typography.body1,
+            style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(bottom = 2.dp)
         )
         Text(
             text = "Overall time spent training: $totalDuration minutes",
-            style = MaterialTheme.typography.body1,
+            style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(bottom = 16.dp)
         )
         LazyColumn(
             modifier = Modifier.fillMaxWidth()
         ) {
-            items(trainings) { training ->
+            items(trainings, key = { it.id }) { training ->
                 AnimatedTrainingItem(training = training, navigateToProfile = navigateToTrainingDetail)
             }
         }
     }
 }
+
 @Composable
 fun AnimatedTrainingItem(training: Training, navigateToProfile: (Training) -> Unit) {
     var visible by rememberSaveable { mutableStateOf(false) }
@@ -103,9 +92,9 @@ fun AnimatedTrainingItem(training: Training, navigateToProfile: (Training) -> Un
         TrainingListItem(training = training, navigateToProfile = navigateToProfile)
     }
 }
+
 @Composable
 fun AnimatedLogo() {
-    // Stav pro velikost (škálování)
     var visible by remember { mutableStateOf(false) }
 
     val scale by animateFloatAsState(

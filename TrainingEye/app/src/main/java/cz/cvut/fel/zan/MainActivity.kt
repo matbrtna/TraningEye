@@ -9,33 +9,27 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.navigation.compose.*
-import cz.cvut.fel.zan.models.TrainingViewModel
-import cz.cvut.fel.zan.ui.theme.TrainingEyeTheme
-import androidx.room.Room
+import androidx.navigation.compose.rememberNavController
 import cz.cvut.fel.zan.database.TrainingDatabase
+import cz.cvut.fel.zan.models.TrainingViewModel
 import cz.cvut.fel.zan.navigation.BottomNavigationBar
 import cz.cvut.fel.zan.navigation.NavigationHost
-import androidx.compose.runtime.Composable
-import cz.cvut.fel.zan.models.SearchViewModel
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.ui.text.font.FontVariation.Settings
-import androidx.core.view.WindowCompat
 import cz.cvut.fel.zan.repository.TrainingRepository
-import cz.cvut.fel.zan.repository.UserRepository
-
+import cz.cvut.fel.zan.ui.theme.TrainingEyeTheme
+import androidx.core.view.WindowCompat
 
 data class BottomNavigationItem(
     val title: String,
@@ -47,31 +41,21 @@ data class BottomNavigationItem(
 class MainActivity : ComponentActivity() {
 
     private val db by lazy {
-        Room.databaseBuilder(
-            applicationContext,
-            TrainingDatabase::class.java,
-            name = "trainings.db"
-        ).fallbackToDestructiveMigration().build()
-
+        TrainingDatabase.getDatabase(applicationContext)
     }
-    val repository = TrainingRepository()
 
+    private val repository = TrainingRepository()
 
     val trainingViewModel by viewModels<TrainingViewModel>(
         factoryProducer = {
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return TrainingViewModel(db.dao,repository) as T
+                    return TrainingViewModel(db.dao, repository) as T
                 }
             }
         }
     )
-
-
-
-
-
 
     @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -82,7 +66,6 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             TrainingEyeTheme {
-//                val state by viewModel.state.
                 val navController = rememberNavController()
                 val selectedItemIndex = rememberSaveable { mutableStateOf(1) }
 
@@ -108,14 +91,15 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     ) {
-                        NavigationHost(navController = navController, viewModel =trainingViewModel)
+                        NavigationHost(navController = navController, viewModel = trainingViewModel)
                     }
                 }
             }
         }
     }
+
     private fun requestNotificationPermission() {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED
             ) {
@@ -126,6 +110,7 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
     private fun requestExactAlarmPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val alarmManager = getSystemService(AlarmManager::class.java)
@@ -138,20 +123,3 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-
-
-
-
-
-
-
-//@Preview(showBackground = true)
-//@Composable
-//fun GreetingPreview() {
-//    TrainingEyeTheme {
-//        Text(text = "Hello Android")
-//    }
-//}
-
-

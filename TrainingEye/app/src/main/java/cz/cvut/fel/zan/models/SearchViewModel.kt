@@ -5,23 +5,22 @@ import androidx.lifecycle.viewModelScope
 import cz.cvut.fel.zan.dao.TrainingDAO
 import cz.cvut.fel.zan.entity.Training
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-
 
 class SearchViewModel(val dao: TrainingDAO) : ViewModel() {
 
     private val searchQuery = MutableStateFlow("")
     val searchQueryStateFlow = searchQuery.asStateFlow()
 
-    private val isSearching = MutableStateFlow(false)
-    val isSearchingStateFlow = isSearching.asStateFlow()
-
-    // Proud tréninků načítaný z databáze
     private val allTrainings: Flow<List<Training>> = dao.getTrainingsDSC()
 
-    // Kombinujeme hledaný text + data z DB
     val trainingsSearch: StateFlow<List<Training>> = searchQuery
         .combine(allTrainings) { query, trainings ->
             if (query.isBlank()) {
@@ -39,9 +38,7 @@ class SearchViewModel(val dao: TrainingDAO) : ViewModel() {
     fun onSearchTextChange(text: String) {
         searchQuery.value = text
     }
-    fun getTrainings(): Flow<List<Training>>{
-        return dao.getTrainingsDSC()
-    }
+
     private val _selectedTrainings = MutableStateFlow<Set<Int>>(emptySet())
     val selectedTrainings: StateFlow<Set<Int>> = _selectedTrainings
 
@@ -51,18 +48,10 @@ class SearchViewModel(val dao: TrainingDAO) : ViewModel() {
         }
     }
 
-//    fun deleteSelectedTrainings() {
-//        viewModelScope.launch {
-//            val selected = _selectedTrainings.value.toList()
-//            dao.deleteTrainingsByIds(selected)
-//            _selectedTrainings.value = emptySet()
-//        }
-//    }
     fun deleteSelectedTrainings() {
         viewModelScope.launch(Dispatchers.IO) {
             dao.deleteTrainingsByIds(selectedTrainings.value.toList())
             _selectedTrainings.value = emptySet()
         }
     }
-
 }

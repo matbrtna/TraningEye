@@ -11,5 +11,4 @@ object UserPreferencesKeys {
     val WEIGHT = floatPreferencesKey("weight")
     val HEIGHT = floatPreferencesKey("height")
     val PROFILE_PICTURE_URI_KEY = stringPreferencesKey("profile_picture_uri")
-    val PROFILE_PIC_KEY = stringPreferencesKey("profile_picture_path")
 }
