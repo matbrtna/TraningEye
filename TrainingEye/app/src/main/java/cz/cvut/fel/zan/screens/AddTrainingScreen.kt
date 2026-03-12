@@ -20,16 +20,16 @@ fun AddTrainingScreen(
     trainingViewModel: TrainingViewModel
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     var trainingType by rememberSaveable { mutableStateOf("") }
     var trainingLocation by rememberSaveable { mutableStateOf("") }
     var trainingDate by rememberSaveable { mutableStateOf("") }
-    var trainingDescripton by rememberSaveable { mutableStateOf("None") }
+    var trainingDescription by rememberSaveable { mutableStateOf("None") }
     var trainingBurntCalories by rememberSaveable { mutableStateOf("0") }
     var trainingDuration by rememberSaveable { mutableStateOf("0") }
     var toastMessage by remember { mutableStateOf<String?>(null) }
 
-    // Validace formátu data dd/MM/yyyy
     fun isValidDate(date: String): Boolean {
         return try {
             LocalDate.parse(date, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
@@ -39,7 +39,6 @@ fun AddTrainingScreen(
         }
     }
 
-    // Toast efekt
     LaunchedEffect(toastMessage) {
         toastMessage?.let {
             Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
@@ -101,13 +100,15 @@ fun AddTrainingScreen(
             keyboardOptions = KeyboardOptions.Default.copy(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
             singleLine = true
         )
+
         OutlinedTextField(
-            value = trainingDescripton,
-            onValueChange = { trainingDescripton = it },
+            value = trainingDescription,
+            onValueChange = { trainingDescription = it },
             label = { Text("Description of training") },
             modifier = Modifier.fillMaxWidth(),
             maxLines = 6
         )
+
         if (trainingDate.isNotEmpty() && !isValidDate(trainingDate)) {
             Text(
                 text = "Not a valid format",
@@ -122,17 +123,27 @@ fun AddTrainingScreen(
             onClick = {
                 val burntCaloriesInt = trainingBurntCalories.toIntOrNull() ?: 0
                 val durationInt = trainingDuration.toIntOrNull() ?: 0
-                if (trainingViewModel.addTraining(context,trainingType, trainingLocation, trainingDate,trainingDescripton,burntCaloriesInt,durationInt)) {
-                    toastMessage = "Training added!"
-                    // reset
-                    trainingType = ""
-                    trainingLocation = ""
-                    trainingDate = ""
-                    trainingBurntCalories = "0"
-                    trainingDuration="0"
-                    trainingDescripton="None"
-                } else {
-                    toastMessage = "Fill the fields correct way!"
+                scope.launch {
+                    val success = trainingViewModel.addTraining(
+                        context,
+                        trainingType,
+                        trainingLocation,
+                        trainingDate,
+                        trainingDescription,
+                        burntCaloriesInt,
+                        durationInt
+                    )
+                    if (success) {
+                        toastMessage = "Training added!"
+                        trainingType = ""
+                        trainingLocation = ""
+                        trainingDate = ""
+                        trainingBurntCalories = "0"
+                        trainingDuration = "0"
+                        trainingDescription = "None"
+                    } else {
+                        toastMessage = "Fill the fields correct way!"
+                    }
                 }
             },
             modifier = Modifier.fillMaxWidth(),

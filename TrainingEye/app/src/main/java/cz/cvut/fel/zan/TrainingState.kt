@@ -1,6 +1,6 @@
-import cz.cvut.fel.zan.SortType
-import cz.cvut.fel.zan.entity.Training
+package cz.cvut.fel.zan
 
+import cz.cvut.fel.zan.entity.Training
 
 data class TrainingState(
     val trainings: List<Training> = emptyList(),
